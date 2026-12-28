@@ -2,16 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=e42cd0f5-f6ce-406e-9be3-0ed82e94de03
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>webkit 14.05</title>
+<title>webkit 14.04</title>
 <style>
-
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;background:#000;color:#eee}
 body{font:13px/1.55 "Courier New",monospace;display:flex;flex-direction:column;overflow:hidden}
@@ -37,24 +33,26 @@ body{font:13px/1.55 "Courier New",monospace;display:flex;flex-direction:column;o
 #b.off,#b:disabled{opacity:.35;cursor:default}
 #btn-hen,#payload-select,#btn-log{display:none!important}
 #msg,#out{display:none!important}
-
+#console,#DebugConsole,#state{display:none!important}
 </style>
 </head>
 <body>
 <div id="hdr">
   <b>OUTPUT</b>
-  <span id="hdr-fw">PS4 14.05</span>
+  <span id="hdr-fw">PS4 14.04</span>
   <div id="hdr-st" class="st">READY</div>
 </div>
 <div id="bar"><i id="fill"></i></div>
 <div id="log"></div>
 <button id="b" type="button">START</button>
 <div id="foot">© mansoor0x · fix by xiBryan</div>
-<!-- Hidden compatibility controls: retained for the original script. -->
 <select id="payload-select" disabled><option value="goldhen" selected>GoldHEN</option></select>
 <button id="btn-hen" type="button" disabled>GOLDHEN</button>
 <a id="btn-log" href="results.log">LOG</a>
 <div id="msg" style="display:none"></div>
+<div id="console" style="display:none"></div>
+<div id="DebugConsole" style="display:none"></div>
+<div id="state" style="display:none"></div>
 <script type="module">
   sessionStorage.setItem("payload_path", "./goldhen.bin");
 
@@ -62,36 +60,31 @@ body{font:13px/1.55 "Courier New",monospace;display:flex;flex-direction:column;o
     return typeof path === "string" && path.toLowerCase().endsWith(".elf");
   };
 
-  const _origGetById = document.getElementById.bind(document);
-  document.getElementById = function(id) {
-    if (id === "console" || id === "DebugConsole") return _origGetById("log");
-    if (id === "state") return _origGetById("hdr-st");
-    return _origGetById(id);
-  };
+  const btn = document.getElementById("b");
+  const hdrFw = document.getElementById("hdr-fw");
+  const hdrSt = document.getElementById("hdr-st");
+  const fill = document.getElementById("fill");
 
-  const btn = _origGetById("b");
-  const hdrFw = _origGetById("hdr-fw");
-  const hdrSt = _origGetById("hdr-st");
-  const fill = _origGetById("fill");
+  window.addEventListener("error", (e) => {
+    const log = document.getElementById("log");
+    if (log) {
+      const d = document.createElement("div");
+      d.className = "bad";
+      d.textContent = "WIN-ERROR: " + (e.message || e.error);
+      log.appendChild(d);
+    }
+  });
 
-window.addEventListener("error", (e) => {
-  const log = document.getElementById("log");
-  if (log) {
-    const d = document.createElement("div");
-    d.className = "bad";
-    d.textContent = "WIN-ERROR: " + (e.message || e.error);
-    log.appendChild(d);
-  }
-});
-window.addEventListener("unhandledrejection", (e) => {
-  const log = document.getElementById("log");
-  if (log) {
-    const d = document.createElement("div");
-    d.className = "bad";
-    d.textContent = "REJECTION: " + (e.reason && e.reason.message ? e.reason.message : e.reason);
-    log.appendChild(d);
-  }
-});
+  window.addEventListener("unhandledrejection", (e) => {
+    const log = document.getElementById("log");
+    if (log) {
+      const d = document.createElement("div");
+      d.className = "bad";
+      d.textContent = "REJECTION: " + (e.reason && e.reason.message ? e.reason.message : e.reason);
+      log.appendChild(d);
+    }
+  });
+
   btn.addEventListener("click", async () => {
     btn.disabled = true;
     hdrFw.textContent = "PS4 14.04";
@@ -104,7 +97,7 @@ window.addEventListener("unhandledrejection", (e) => {
       console.error(e);
       hdrSt.textContent = "FAIL";
       hdrSt.className = "st bad";
-      const log = _origGetById("log");
+      const log = document.getElementById("log");
       if (log) {
         const d = document.createElement("div");
         d.className = "bad";
