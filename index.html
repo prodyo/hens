@@ -74,6 +74,24 @@ body{font:13px/1.55 "Courier New",monospace;display:flex;flex-direction:column;o
   const hdrSt = _origGetById("hdr-st");
   const fill = _origGetById("fill");
 
+window.addEventListener("error", (e) => {
+  const log = document.getElementById("log");
+  if (log) {
+    const d = document.createElement("div");
+    d.className = "bad";
+    d.textContent = "WIN-ERROR: " + (e.message || e.error);
+    log.appendChild(d);
+  }
+});
+window.addEventListener("unhandledrejection", (e) => {
+  const log = document.getElementById("log");
+  if (log) {
+    const d = document.createElement("div");
+    d.className = "bad";
+    d.textContent = "REJECTION: " + (e.reason && e.reason.message ? e.reason.message : e.reason);
+    log.appendChild(d);
+  }
+});
   btn.addEventListener("click", async () => {
     btn.disabled = true;
     hdrFw.textContent = "PS4 14.04";
